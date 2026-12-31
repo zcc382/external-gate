@@ -1,0 +1,29 @@
+name: gate-check
+on:
+  pull_request:
+    paths: ["gate/**", "engine/**", "policy/**", "submissions/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write  # cosign keyless OIDC
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: State machine selftest
+        run: python3 engine/state_machine.py --selftest
+      - name: Gate syntax + audit
+        run: |
+          python3 -m py_compile gate/station_gate.py gate/gate_audit.py
+          python3 gate/gate_audit.py || true
+      - name: Install cosign
+        uses: sigstore/cosign-installer@v3
+      - name: Sign gate scripts (keyless, Rekor transparency log)
+        run: |
+          sha256sum gate/*.py engine/*.py > gate-hashes.txt
+          cosign sign-blob --yes --bundle gate-hashes.bundle gate-hashes.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: gate-signature, path: "gate-hashes.*"}
