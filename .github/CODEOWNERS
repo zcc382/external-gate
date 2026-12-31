@@ -1,0 +1,6 @@
+# Zhang owns gate/engine/policy: changes require his review
+/gate/ @ZHANG_GITHUB_USERNAME
+/engine/ @ZHANG_GITHUB_USERNAME
+/policy/ @ZHANG_GITHUB_USERNAME
+/intoto/ @ZHANG_GITHUB_USERNAME
+/.github/ @ZHANG_GITHUB_USERNAME
